@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тригонометрическая окружность</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-theme: background-color 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease);
+    }
+
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f2f2f1;
+      --surface-hover: #ebebea;
+      --line: rgba(0, 0, 0, 0.085);
+      --line-strong: rgba(0, 0, 0, 0.18);
+      --ink: #111111;
+      --ink-2: #595959;
+      --ink-3: #949494;
+      --ink-inv: #fafafa;
+      --accent: #d4483b;
+      --accent-soft: rgba(212, 72, 59, 0.1);
+      --backdrop: rgba(250, 250, 250, 0.72);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0b0c;
+      --surface: #111113;
+      --surface-subtle: #18181b;
+      --surface-hover: #222226;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.2);
+      --ink: #f3f3f2;
+      --ink-2: #9b9b9f;
+      --ink-3: #636368;
+      --ink-inv: #0b0b0c;
+      --accent: #e56357;
+      --accent-soft: rgba(229, 99, 87, 0.14);
+      --backdrop: rgba(11, 11, 12, 0.72);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: var(--t-theme);
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Shell */
+    .shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1360px;
+      margin: 0 auto;
+      animation: pageIn 0.5s var(--ease) both;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Minimal Top Bar */
+    .topbar {
+      height: 58px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+      transition: var(--t-theme);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      transition: transform 0.4s var(--ease);
+    }
+
+    .brand:hover .brand-mark {
+      transform: rotate(30deg);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sep {
+      color: var(--ink-3);
+      font-weight: 400;
+      margin: 0 2px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--ink-3);
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .text-btn {
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .text-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .text-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Main 2-Column Studio Grid */
+    .studio {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 440px;
+      min-height: calc(100vh - 58px);
+    }
+
+    /* Left Stage: Unit Circle */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      padding: 20px 28px 24px;
+      min-width: 0;
+    }
+
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Segmented Control (Monochrome sliding pill) */
+    .segmented {
+      position: relative;
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      transition: var(--t-theme);
+    }
+
+    .segmented-thumb {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 0;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      transition: transform 0.3s var(--ease), width 0.3s var(--ease), background-color 0.3s;
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      height: 26px;
+      padding: 0 11px;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      color: var(--ink);
+    }
+
+    /* Minimal Monochrome Toggles */
+    .toggles {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s var(--ease);
+    }
+
+    .toggle-btn:hover {
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    .toggle-btn::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      background: transparent;
+      transition: background-color 0.2s, transform 0.2s var(--ease);
+    }
+
+    .toggle-btn.active {
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border-color: var(--line);
+    }
+
+    .toggle-btn.active::before {
+      background: var(--ink);
+      transform: scale(1.1);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas#unitCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    canvas#unitCanvas.grab { cursor: grab; }
+    canvas#unitCanvas.grabbing { cursor: grabbing; }
+    canvas#unitCanvas.pointer { cursor: pointer; }
+
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .stage-hint {
+      transition: opacity 0.3s var(--ease);
+    }
+
+    .stage-hint.faded {
+      opacity: 0.35;
+    }
+
+    .reset-link {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .reset-link:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    /* Right Inspector Column */
+    .inspector {
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      transition: var(--t-theme);
+    }
+
+    .insp-section {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--line);
+      transition: border-color 0.35s var(--ease);
+    }
+
+    .insp-section:last-child {
+      border-bottom: none;
+      flex: 1;
+    }
+
+    .label-xs {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    /* Input Area */
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: var(--bg);
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.25s;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .math-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 8px 0 13px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .math-input::placeholder {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    .input-action {
+      width: 30px;
+      height: 30px;
+      margin-right: 4px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-3);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s, opacity 0.2s, transform 0.15s;
+    }
+
+    .input-action:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .input-action.clear {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .input-action.clear.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .input-submit {
+      height: 30px;
+      padding: 0 11px;
+      margin-right: 5px;
+      border: none;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--ink-inv);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .input-submit:hover { opacity: 0.85; }
+    .input-submit:active { transform: scale(0.96); }
+
+    .status-line {
+      margin-top: 8px;
+      min-height: 17px;
+      font-size: 12px;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      transition: color 0.2s;
+    }
+
+    .status-line.err {
+      color: var(--accent);
+    }
+
+    /* Quick Keys & Examples (Airy Monochrome) */
+    .keys-block {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .keys-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .key {
+      height: 26px;
+      min-width: 26px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+    }
+
+    .key:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .key:active { transform: scale(0.95); }
+
+    .key-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--line);
+      margin: 0 3px;
+    }
+
+    .examples-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      padding-top: 2px;
+    }
+
+    .ex-label {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-right: 2px;
+    }
+
+    .ex-link {
+      border: none;
+      background: transparent;
+      padding: 2px 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .ex-link:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    /* Smooth Collapsible Equation Section */
+    .eq-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.36s var(--ease), opacity 0.28s var(--ease);
+    }
+
+    .eq-wrap.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .eq-wrap > div {
+      overflow: hidden;
+    }
+
+    .eq-inner {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      transition: var(--t-theme);
+    }
+
+    .eq-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .eq-status {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .eq-status.err {
+      color: var(--accent);
+    }
+
+    .eq-formula {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .eq-roots {
+      margin-top: 11px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .root-pill {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+    }
+
+    .root-pill:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .root-pill.active {
+      background: var(--ink);
+      color: var(--ink-inv);
+      border-color: var(--ink);
+    }
+
+    /* Selected Angle Section */
+    .angle-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .angle-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quad-tag {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+
+    .copy-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+    }
+
+    .copy-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .copy-btn:active { transform: scale(0.94); }
+
+    .angle-hero {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-rad {
+      font-family: var(--font-mono);
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-deg {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-dec {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hairline Info List (Zero nested boxes) */
+    .info-list {
+      margin-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .info-k {
+      color: var(--ink-3);
+    }
+
+    .info-v {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .info-v span {
+      color: var(--ink-3);
+      font-weight: 400;
+    }
+
+    /* Trigonometric Values — Clean Hairline 2×2 Grid */
+    .trig-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .trig-hint {
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .trig-matrix {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+
+    .trig-cell {
+      padding: 14px 14px 13px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      cursor: default;
+      transition: background-color 0.2s var(--ease);
+    }
+
+    .trig-cell:hover {
+      background: var(--bg);
+    }
+
+    .trig-cell-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .trig-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .trig-axis {
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .trig-exact {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trig-exact.undef {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+
+    .trig-approx {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(12px);
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--ink-inv);
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: opacity 0.25s var(--ease), transform 0.3s var(--ease);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Help Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(5px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 22px 24px;
+      transform: translateY(8px) scale(0.98);
+      transition: transform 0.3s var(--ease);
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .modal-body {
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .modal-group h4 {
+      margin: 0 0 5px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .modal-group p {
+      margin: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .studio {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .inspector {
+        border-left: none;
+        border-top: 1px solid var(--line);
+      }
+      .canvas-wrap {
+        min-height: 360px;
+        height: 62vw;
+        max-height: 520px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 0 16px; }
+      .brand-sep, .brand-sub { display: none; }
+      .stage-col { padding: 16px; }
+      .insp-section { padding: 18px 16px; }
+      .eq-inner { padding: 16px; }
+      .canvas-wrap { min-height: 310px; height: 84vw; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.4"/>
+          <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+          <line x1="12" y1="2" x2="12" y2="22" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+          <line x1="12" y1="12" x2="16.75" y2="3.77" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="16.75" cy="3.77" r="2.1" fill="var(--accent)"/>
+        </svg>
+        <h1 class="brand-title">Тригонометрическая окружность</h1>
+        <span class="brand-sep">·</span>
+        <span class="brand-sub">углы, значения и уравнения</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="text-btn" id="btnHelp" type="button">Справка</button>
+        <button class="text-btn" id="btnTheme" type="button" aria-label="Сменить тему">
+          <span id="themeIcon"></span>
+          <span id="themeLabel">Тёмная</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio -->
+    <main class="studio">
+      <!-- Left: Open Minimalist Circle Stage -->
+      <section class="stage-col" aria-label="Единичная окружность">
+        <div class="stage-bar">
+          <div class="segmented" id="labelSegmented" role="tablist" aria-label="Формат подписей">
+            <div class="segmented-thumb" id="segThumb"></div>
+            <button class="seg-btn active" data-mode="rad" type="button">π рад</button>
+            <button class="seg-btn" data-mode="deg" type="button">Градусы</button>
+            <button class="seg-btn" data-mode="hide" type="button">Скрыть</button>
+          </div>
+
+          <div class="toggles">
+            <button class="toggle-btn active" id="toggleGrid" type="button">Сетка</button>
+            <button class="toggle-btn" id="toggleTg" type="button">Ось tg</button>
+            <button class="toggle-btn" id="toggleCtg" type="button">Ось ctg</button>
+            <button class="toggle-btn active" id="toggleSnap" type="button">Прилипание</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="unitCanvas" aria-label="Интерактивная тригонометрическая окружность"></canvas>
+        </div>
+
+        <div class="stage-footer">
+          <span class="stage-hint" id="stageHint">Кликните по окружности или потяните точку · ← → для шага</span>
+          <button class="reset-link" id="btnReset" type="button">Сбросить к 0</button>
+        </div>
+      </section>
+
+      <!-- Right: Clean Monochrome Inspector -->
+      <aside class="inspector">
+        <!-- Input & Quick Controls -->
+        <section class="insp-section" aria-label="Ввод угла или уравнения">
+          <div class="input-box">
+            <input
+              id="mathInput"
+              class="math-input"
+              type="text"
+              value="π/3"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Угол (π/3, 60°) или уравнение (cos = 1/2)"
+            />
+            <button id="btnClear" class="input-action clear visible" type="button" aria-label="Очистить">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+            <button id="btnShow" class="input-submit" type="button">Показать</button>
+          </div>
+
+          <div id="inputStatus" class="status-line">π/3 = 60°</div>
+
+          <div class="keys-block">
+            <div class="keys-row">
+              <button class="key" data-insert="π" type="button">π</button>
+              <button class="key" data-insert="√" type="button">√</button>
+              <button class="key" data-insert="/" type="button">/</button>
+              <button class="key" data-insert="°" type="button">°</button>
+              <button class="key" data-insert="-" type="button">−</button>
+              <span class="key-divider" aria-hidden="true"></span>
+              <button class="key" data-prefix="cos = " type="button">cos =</button>
+              <button class="key" data-prefix="sin = " type="button">sin =</button>
+              <button class="key" data-prefix="tg = "  type="button">tg =</button>
+              <button class="key" data-prefix="ctg = " type="button">ctg =</button>
+            </div>
+
+            <div class="examples-row">
+              <span class="ex-label">Примеры:</span>
+              <button class="ex-link" data-example="11π/6" type="button">11π/6</button>
+              <button class="ex-link" data-example="-3π/4" type="button">-3π/4</button>
+              <button class="ex-link" data-example="7π/3" type="button">7π/3</button>
+              <button class="ex-link" data-example="π/2 + π/6" type="button">π/2 + π/6</button>
+              <button class="ex-link" data-example="cos = 1/2" type="button">cos = 1/2</button>
+              <button class="ex-link" data-example="sin = -√3/2" type="button">sin = -√3/2</button>
+              <button class="ex-link" data-example="tg = 1" type="button">tg = 1</button>
+              <button class="ex-link" data-example="ctg = -√3" type="button">ctg = -√3</button>
+              <button class="ex-link" data-example="cos = 1.5" type="button">cos = 1.5</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Equation Solutions -->
+        <div class="eq-wrap" id="eqWrap">
+          <div>
+            <section class="eq-inner" aria-label="Решения уравнения">
+              <div class="eq-head">
+                <span class="eq-status" id="eqStatus">Решения уравнения</span>
+                <button class="input-action" id="btnCloseEq" type="button" aria-label="Закрыть уравнение" style="margin-right:0">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="eq-formula" id="eqFormula"></div>
+              <div class="eq-roots" id="eqRoots"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Selected Angle Readout -->
+        <section class="insp-section" aria-label="Выбранный угол">
+          <div class="angle-head">
+            <div class="angle-meta">
+              <span class="label-xs">Угол</span>
+              <span class="quad-tag" id="quadrantBadge">I четверть</span>
+            </div>
+            <button class="copy-btn" id="btnCopy" type="button" title="Скопировать значения" aria-label="Скопировать значения">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="angle-hero">
+            <span class="hero-rad" id="valRadMain">π/3</span>
+            <span class="hero-deg" id="valDegMain">60°</span>
+          </div>
+          <div class="hero-dec" id="valRadDec">= 1.0472 рад</div>
+
+          <div class="info-list">
+            <div class="info-row">
+              <span class="info-k">Промежуток [0; 2π)</span>
+              <span class="info-v" id="valRangePos">π/3 <span>(60°)</span></span>
+            </div>
+            <div class="info-row">
+              <span class="info-k">Промежуток [−π; π]</span>
+              <span class="info-v" id="valRangeSym">π/3 <span>(60°)</span></span>
+            </div>
+            <div class="info-row">
+              <span class="info-k">Координаты P(x; y)</span>
+              <span class="info-v" id="valCoords">(1/2 ; √3/2)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Trigonometric Values Matrix -->
+        <section class="insp-section" aria-label="Тригонометрические значения">
+          <div class="trig-head">
+            <span class="label-xs">Значения</span>
+            <span class="trig-hint">Наведите для подсветки</span>
+          </div>
+
+          <div class="trig-matrix">
+            <div class="trig-cell" data-fn="cos">
+              <div class="trig-cell-top">
+                <span class="trig-name">cos</span>
+                <span class="trig-axis">ось X</span>
+              </div>
+              <div class="trig-exact" id="valCosExact">1/2</div>
+              <div class="trig-approx" id="valCosApprox">≈ 0.5</div>
+            </div>
+
+            <div class="trig-cell" data-fn="sin">
+              <div class="trig-cell-top">
+                <span class="trig-name">sin</span>
+                <span class="trig-axis">ось Y</span>
+              </div>
+              <div class="trig-exact" id="valSinExact">√3/2</div>
+              <div class="trig-approx" id="valSinApprox">≈ 0.866</div>
+            </div>
+
+            <div class="trig-cell" data-fn="tg">
+              <div class="trig-cell-top">
+                <span class="trig-name">tg</span>
+                <span class="trig-axis">sin / cos</span>
+              </div>
+              <div class="trig-exact" id="valTgExact">√3</div>
+              <div class="trig-approx" id="valTgApprox">≈ 1.7321</div>
+            </div>
+
+            <div class="trig-cell" data-fn="ctg">
+              <div class="trig-cell-top">
+                <span class="trig-name">ctg</span>
+                <span class="trig-axis">cos / sin</span>
+              </div>
+              <div class="trig-exact" id="valCtgExact">√3/3</div>
+              <div class="trig-approx" id="valCtgApprox">≈ 0.5774</div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Скопировано</div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="helpTitle">Справка</h2>
+        <button class="input-action" id="btnCloseHelp" type="button" aria-label="Закрыть" style="margin-right:0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-group">
+          <h4>Ввод углов</h4>
+          <p>
+            Поддерживаются радианы (<span class="mono">π/3</span>, <span class="mono">11π/6</span>, <span class="mono">-3π/4</span>, <span class="mono">7π/3</span>, <span class="mono">pi</span>), градусы (<span class="mono">60°</span>, <span class="mono">-135°</span>) и арифметические выражения (<span class="mono">π/2 + π/6</span>). Для углов больше оборота рисуется спиральная дуга.
+          </p>
+        </div>
+        <div class="modal-group">
+          <h4>Уравнения</h4>
+          <p>
+            Введите <span class="mono">cos = 1/2</span>, <span class="mono">sin = -√3/2</span>, <span class="mono">tg = 1</span> или <span class="mono">ctg = -√3</span> (работают также <span class="mono">tan</span>, <span class="mono">cot</span>, <span class="mono">sqrt</span>). На окружности строятся геометрическая прямая и все корни на <span class="mono">[0; 2π)</span>.
+          </p>
+        </div>
+        <div class="modal-group">
+          <h4>Навигация</h4>
+          <p>
+            Перетаскивайте точку мышью или пальцем, кликайте по делениям на окружности или используйте стрелки <span class="mono">←</span> <span class="mono">→</span> (с <span class="mono">Shift</span> — шаг 1°). Наведение на <span class="mono">cos</span>, <span class="mono">sin</span>, <span class="mono">tg</span>, <span class="mono">ctg</span> акцентирует нужную проекцию.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const PI = Math.PI;
+      const TAU = Math.PI * 2;
+
+      const STANDARD_ANGLES = [
+        { rad: 0,           radLabel: '0',     degLabel: '0°' },
+        { rad: PI / 6,      radLabel: 'π/6',   degLabel: '30°' },
+        { rad: PI / 4,      radLabel: 'π/4',   degLabel: '45°' },
+        { rad: PI / 3,      radLabel: 'π/3',   degLabel: '60°' },
+        { rad: PI / 2,      radLabel: 'π/2',   degLabel: '90°' },
+        { rad: 2 * PI / 3,  radLabel: '2π/3',  degLabel: '120°' },
+        { rad: 3 * PI / 4,  radLabel: '3π/4',  degLabel: '135°' },
+        { rad: 5 * PI / 6,  radLabel: '5π/6',  degLabel: '150°' },
+        { rad: PI,          radLabel: 'π',     degLabel: '180°' },
+        { rad: 7 * PI / 6,  radLabel: '7π/6',  degLabel: '210°' },
+        { rad: 5 * PI / 4,  radLabel: '5π/4',  degLabel: '225°' },
+        { rad: 4 * PI / 3,  radLabel: '4π/3',  degLabel: '240°' },
+        { rad: 3 * PI / 2,  radLabel: '3π/2',  degLabel: '270°' },
+        { rad: 5 * PI / 3,  radLabel: '5π/3',  degLabel: '300°' },
+        { rad: 7 * PI / 4,  radLabel: '7π/4',  degLabel: '315°' },
+        { rad: 11 * PI / 6, radLabel: '11π/6', degLabel: '330°' }
+      ];
+
+      const SIN_Q1 = ['0', '(√6−√2)/4', '1/2', '√2/2', '√3/2', '(√6+√2)/4', '1'];
+      const COS_Q1 = ['1', '(√6+√2)/4', '√3/2', '√2/2', '1/2', '(√6−√2)/4', '0'];
+      const TG_Q1  = ['0', '2−√3', '√3/3', '1', '√3', '2+√3', 'не сущ.'];
+      const CTG_Q1 = ['не сущ.', '2+√3', '√3', '1', '√3/3', '2−√3', '0'];
+
+      /* ---------------- Math Utilities ---------------- */
+
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { const t = b; b = a % b; a = t; }
+        return a || 1;
+      }
+
+      function cleanZero(n, tol = 1e-10) {
+        return Math.abs(n) < tol ? 0 : n;
+      }
+
+      function formatDec(n, digits = 4, ascii = false) {
+        const v = cleanZero(n, 1e-9);
+        const s = v.toFixed(digits).replace(/\.?0+$/, '');
+        if (s === '-0') return '0';
+        return ascii ? s : s.replace('-', '−');
+      }
+
+      function normPos(rad) {
+        let r = ((rad % TAU) + TAU) % TAU;
+        if (Math.abs(r - TAU) < 1e-9 || Math.abs(r) < 1e-9) r = 0;
+        return r;
+      }
+
+      function normSym(rad) {
+        if (Math.abs(rad + PI) < 1e-7) return -PI;
+        let r = normPos(rad);
+        if (r > PI + 1e-9) r -= TAU;
+        return Math.abs(r) < 1e-9 ? 0 : r;
+      }
+
+      function formatAnglePi(rad, asciiMinus = false) {
+        const minus = asciiMinus ? '-' : '−';
+        if (Math.abs(rad) < 1e-7) return '0';
+        const ratio = rad / PI;
+        for (const d of [1, 2, 3, 4, 6, 8, 12]) {
+          const n = Math.round(ratio * d);
+          if (Math.abs(ratio - n / d) < 1e-5) {
+            if (n === 0) return '0';
+            const g = gcd(n, d);
+            const p = Math.abs(n) / g;
+            const q = d / g;
+            const sign = n < 0 ? minus : '';
+            if (q === 1) return p === 1 ? `${sign}π` : `${sign}${p}π`;
+            return p === 1 ? `${sign}π/${q}` : `${sign}${p}π/${q}`;
+          }
+        }
+        return `${formatDec(rad, 3, asciiMinus)} рад`;
+      }
+
+      function formatDeg(rad, asciiMinus = false) {
+        const d = cleanZero(rad * 180 / PI, 1e-7);
+        const rounded = Math.round(d);
+        let str = Math.abs(d - rounded) < 1e-4 ? String(rounded) : d.toFixed(1).replace(/\.0$/, '');
+        if (str === '-0') str = '0';
+        if (!asciiMinus) str = str.replace('-', '−');
+        return `${str}°`;
+      }
+
+      function applySignExact(str, sign) {
+        if (str === '0' || str === 'не сущ.' || sign > 0) return str;
+        if (str === '2−√3') return '√3−2';
+        if (str === '2+√3') return '−2−√3';
+        return '−' + str;
+      }
+
+      function detectSimpleFraction(val) {
+        const v = cleanZero(val, 1e-9);
+        if (v === 0) return '0';
+        for (let d = 1; d <= 12; d++) {
+          const n = Math.round(v * d);
+          if (Math.abs(v - n / d) < 1e-7) {
+            const g = gcd(n, d);
+            const p = Math.abs(n) / g;
+            const q = d / g;
+            const sign = n < 0 ? '−' : '';
+            return q === 1 ? `${sign}${p}` : `${sign}${p}/${q}`;
+          }
+        }
+        for (const m of [2, 3, 5]) {
+          const s = Math.sqrt(m);
+          for (const d of [1, 2, 3, 4]) {
+            const k = Math.round((v * d) / s);
+            if (k !== 0 && Math.abs(k) <= 4 && Math.abs(v - (k * s) / d) < 1e-6) {
+              const g = gcd(k, d);
+              const p = Math.abs(k) / g;
+              const q = d / g;
+              const sign = k < 0 ? '−' : '';
+              const num = p === 1 ? `√${m}` : `${p}√${m}`;
+              return q === 1 ? `${sign}${num}` : `${sign}${num}/${q}`;
+            }
+          }
+        }
+        return null;
+      }
+
+      function getTrigValues(rad) {
+        const c = cleanZero(Math.cos(rad), 1e-10);
+        const s = cleanZero(Math.sin(rad), 1e-10);
+        const tgUndef = Math.abs(c) < 1e-9;
+        const ctgUndef = Math.abs(s) < 1e-9;
+        const tgVal = tgUndef ? NaN : cleanZero(s / c, 1e-10);
+        const ctgVal = ctgUndef ? NaN : cleanZero(c / s, 1e-10);
+
+        const deg = normPos(rad) * 180 / PI;
+        const step = Math.round(deg / 15);
+        if (Math.abs(deg - step * 15) < 1e-4) {
+          const idx = ((step % 24) + 24) % 24;
+          let r, sSin, sCos;
+          if (idx <= 6)       { r = idx;      sSin =  1; sCos =  1; }
+          else if (idx <= 12) { r = 12 - idx; sSin =  1; sCos = -1; }
+          else if (idx <= 18) { r = idx - 12; sSin = -1; sCos = -1; }
+          else                { r = 24 - idx; sSin = -1; sCos =  1; }
+          const sTg = sSin * sCos;
+
+          return {
+            cos: { num: c, exact: applySignExact(COS_Q1[r], sCos), undef: false },
+            sin: { num: s, exact: applySignExact(SIN_Q1[r], sSin), undef: false },
+            tg:  { num: tgVal, exact: applySignExact(TG_Q1[r], sTg), undef: tgUndef },
+            ctg: { num: ctgVal, exact: applySignExact(CTG_Q1[r], sTg), undef: ctgUndef }
+          };
+        }
+
+        return {
+          cos: { num: c, exact: detectSimpleFraction(c) || formatDec(c, 4), undef: false },
+          sin: { num: s, exact: detectSimpleFraction(s) || formatDec(s, 4), undef: false },
+          tg:  { num: tgVal, exact: tgUndef ? 'не сущ.' : (detectSimpleFraction(tgVal) || formatDec(tgVal, 4)), undef: tgUndef },
+          ctg: { num: ctgVal, exact: ctgUndef ? 'не сущ.' : (detectSimpleFraction(ctgVal) || formatDec(ctgVal, 4)), undef: ctgUndef }
+        };
+      }
+
+      function getQuadrantLabel(rad) {
+        const a = normPos(rad);
+        const tol = 1e-4;
+        if (Math.abs(a) < tol || Math.abs(a - TAU) < tol) return 'Ось X (+)';
+        if (Math.abs(a - PI / 2) < tol)     return 'Ось Y (+)';
+        if (Math.abs(a - PI) < tol)         return 'Ось X (−)';
+        if (Math.abs(a - 3 * PI / 2) < tol) return 'Ось Y (−)';
+        if (a < PI / 2)     return 'I четверть';
+        if (a < PI)         return 'II четверть';
+        if (a < 3 * PI / 2) return 'III четверть';
+        return 'IV четверть';
+      }
+
+      /* ---------------- Expression Parser & Solver ---------------- */
+
+      function tokenize(raw) {
+        const s = raw
+          .replace(/,/g, '.')
+          .replace(/[−–—]/g, '-')
+          .replace(/[·×]/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/deg/gi, '°')
+          .replace(/pi/gi, 'π')
+          .replace(/sqrt/gi, '√');
+
+        const tokens = [];
+        let i = 0;
+        while (i < s.length) {
+          const ch = s[i];
+          if (/\s/.test(ch)) { i++; continue; }
+          if (/[0-9.]/.test(ch)) {
+            let numStr = '', dots = 0;
+            while (i < s.length && /[0-9.]/.test(s[i])) {
+              if (s[i] === '.') dots++;
+              numStr += s[i++];
+            }
+            if (dots > 1 || numStr === '.') throw new Error('Некорректное число');
+            tokens.push({ type: 'NUM', val: parseFloat(numStr) });
+            continue;
+          }
+          if ('+-*/()π√°'.includes(ch)) {
+            tokens.push({ type: ch, val: ch });
+            i++;
+            continue;
+          }
+          throw new Error(`Неизвестный символ «${ch}»`);
+        }
+        return tokens;
+      }
+
+      function evalExpr(raw) {
+        const tokens = tokenize(raw);
+        if (!tokens.length) throw new Error('Пустое выражение');
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const next = () => tokens[pos++];
+
+        function parseExpr() {
+          let left = parseTerm();
+          while (peek() && (peek().type === '+' || peek().type === '-')) {
+            const op = next().type;
+            const right = parseTerm();
+            left = op === '+' ? left + right : left - right;
+          }
+          return left;
+        }
+
+        function parseTerm() {
+          let left = parseUnary();
+          while (peek()) {
+            const t = peek().type;
+            if (t === '*' || t === '/') {
+              next();
+              const right = parseUnary();
+              if (t === '/') {
+                if (Math.abs(right) < 1e-12) throw new Error('Деление на ноль');
+                left /= right;
+              } else {
+                left *= right;
+              }
+            } else if (t === 'π' || t === '√' || t === '(') {
+              left *= parseUnary();
+            } else {
+              break;
+            }
+          }
+          return left;
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === '+') { next(); return parseUnary(); }
+          if (peek() && peek().type === '-') { next(); return -parseUnary(); }
+          return parsePostfix();
+        }
+
+        function parsePostfix() {
+          let val = parsePrimary();
+          while (peek() && peek().type === '°') { next(); val *= PI / 180; }
+          return val;
+        }
+
+        function parsePrimary() {
+          const t = peek();
+          if (!t) throw new Error('Ожидалось значение');
+          if (t.type === 'NUM') { next(); return t.val; }
+          if (t.type === 'π')   { next(); return PI; }
+          if (t.type === '√') {
+            next();
+            const inner = parsePrimary();
+            if (inner < -1e-12) throw new Error('Корень из отрицательного числа');
+            return Math.sqrt(Math.max(0, inner));
+          }
+          if (t.type === '(') {
+            next();
+            const val = parseExpr();
+            if (!peek() || peek().type !== ')') throw new Error('Не закрыта скобка');
+            next();
+            return val;
+          }
+          throw new Error(`Неожиданный символ «${t.val}»`);
+        }
+
+        const res = parseExpr();
+        if (pos < tokens.length) throw new Error('Лишние символы');
+        if (!Number.isFinite(res)) throw new Error('Недопустимое значение');
+        return res;
+      }
+
+      function solveEquation(fn, val) {
+        const niceRhs = detectSimpleFraction(val) || formatDec(val, 4);
+
+        if (fn === 'cos' || fn === 'sin') {
+          if (Math.abs(val) > 1 + 1e-7) {
+            return {
+              kind: 'equation', fn, val, niceRhs, noSolution: true, roots: [],
+              formula: `|${fn} x| ≤ 1, значение ${niceRhs} вне области`,
+              status: `Нет действительных решений (|${fn} x| ≤ 1)`
+            };
+          }
+          const clamped = Math.max(-1, Math.min(1, val));
+          let roots, formula;
+
+          if (fn === 'cos') {
+            const alpha = Math.acos(clamped);
+            if (Math.abs(clamped - 1) < 1e-7) {
+              roots = [0]; formula = 'x = 2πk, k ∈ ℤ';
+            } else if (Math.abs(clamped + 1) < 1e-7) {
+              roots = [PI]; formula = 'x = π + 2πk, k ∈ ℤ';
+            } else if (Math.abs(clamped) < 1e-7) {
+              roots = [PI / 2, 3 * PI / 2]; formula = 'x = π/2 + πk, k ∈ ℤ';
+            } else {
+              roots = [alpha, TAU - alpha];
+              formula = `x = ±${formatAnglePi(alpha)} + 2πk, k ∈ ℤ`;
+            }
+          } else {
+            const alpha = Math.asin(clamped);
+            if (Math.abs(clamped - 1) < 1e-7) {
+              roots = [PI / 2]; formula = 'x = π/2 + 2πk, k ∈ ℤ';
+            } else if (Math.abs(clamped + 1) < 1e-7) {
+              roots = [3 * PI / 2]; formula = 'x = −π/2 + 2πk, k ∈ ℤ';
+            } else if (Math.abs(clamped) < 1e-7) {
+              roots = [0, PI]; formula = 'x = πk, k ∈ ℤ';
+            } else {
+              roots = [normPos(alpha), normPos(PI - alpha)].sort((a, b) => a - b);
+              const aStr = formatAnglePi(alpha);
+              formula = `x = (−1)^k · ${alpha < 0 ? `(${aStr})` : aStr} + πk, k ∈ ℤ`;
+            }
+          }
+
+          return {
+            kind: 'equation', fn, val: clamped, niceRhs, noSolution: false, roots, formula,
+            status: `${fn} x = ${niceRhs} → ${roots.map(r => formatAnglePi(r)).join(', ')}`
+          };
+        }
+
+        if (fn === 'tg') {
+          const alpha = Math.atan(val);
+          const roots = [normPos(alpha), normPos(alpha + PI)].sort((a, b) => a - b);
+          const formula = Math.abs(val) < 1e-7 ? 'x = πk, k ∈ ℤ' : `x = ${formatAnglePi(alpha)} + πk, k ∈ ℤ`;
+          return {
+            kind: 'equation', fn, val, niceRhs, noSolution: false, roots, formula,
+            status: `tg x = ${niceRhs} → ${roots.map(r => formatAnglePi(r)).join(', ')}`
+          };
+        }
+
+        const alpha = PI / 2 - Math.atan(val);
+        const roots = [normPos(alpha), normPos(alpha + PI)].sort((a, b) => a - b);
+        return {
+          kind: 'equation', fn, val, niceRhs, noSolution: false, roots,
+          formula: `x = ${formatAnglePi(alpha)} + πk, k ∈ ℤ`,
+          status: `ctg x = ${niceRhs} → ${roots.map(r => formatAnglePi(r)).join(', ')}`
+        };
+      }
+
+      function parseInput(raw) {
+        const trimmed = raw.trim();
+        if (!trimmed) return { kind: 'empty' };
+        const eqMatch = trimmed.match(/^(cos|sin|tg|tan|ctg|cot)(?:\s*\(?[a-zα-ω]\)?)?\s*=\s*(.+)$/i);
+        if (eqMatch) {
+          let fn = eqMatch[1].toLowerCase();
+          if (fn === 'tan') fn = 'tg';
+          if (fn === 'cot') fn = 'ctg';
+          return solveEquation(fn, evalExpr(eqMatch[2].trim()));
+        }
+        return { kind: 'angle', rad: evalExpr(trimmed) };
+      }
+
+      /* ---------------- State ---------------- */
+
+      const state = {
+        angle: PI / 3,
+        animAngle: PI / 3,
+        labelMode: 'rad',
+        showGrid: true,
+        showTg: false,
+        showCtg: false,
+        snap: true,
+        equation: null,
+        activeRootIdx: 0,
+        hoveredStdIdx: -1,
+        hoveredMetric: null,
+        isDragging: false,
+        isHoveringPoint: false,
+        hasInteracted: false,
+        anim: {
+          grid: 1,
+          tg: 0,
+          ctg: 0,
+          eq: 0,
+          labels: 1,
+          focusCos: 0,
+          focusSin: 0,
+          focusTg: 0,
+          focusCtg: 0,
+          focusAny: 0,
+          pointScale: 1
+        }
+      };
+
+      /* ---------------- DOM ---------------- */
+
+      const els = {
+        html: document.documentElement,
+        mathInput: document.getElementById('mathInput'),
+        btnClear: document.getElementById('btnClear'),
+        btnShow: document.getElementById('btnShow'),
+        inputStatus: document.getElementById('inputStatus'),
+        btnTheme: document.getElementById('btnTheme'),
+        themeIcon: document.getElementById('themeIcon'),
+        themeLabel: document.getElementById('themeLabel'),
+        btnHelp: document.getElementById('btnHelp'),
+        helpModal: document.getElementById('helpModal'),
+        btnCloseHelp: document.getElementById('btnCloseHelp'),
+        labelSegmented: document.getElementById('labelSegmented'),
+        segThumb: document.getElementById('segThumb'),
+        toggleGrid: document.getElementById('toggleGrid'),
+        toggleTg: document.getElementById('toggleTg'),
+        toggleCtg: document.getElementById('toggleCtg'),
+        toggleSnap: document.getElementById('toggleSnap'),
+        canvasWrap: document.getElementById('canvasWrap'),
+        canvas: document.getElementById('unitCanvas'),
+        stageHint: document.getElementById('stageHint'),
+        btnReset: document.getElementById('btnReset'),
+        eqWrap: document.getElementById('eqWrap'),
+        eqStatus: document.getElementById('eqStatus'),
+        eqFormula: document.getElementById('eqFormula'),
+        eqRoots: document.getElementById('eqRoots'),
+        btnCloseEq: document.getElementById('btnCloseEq'),
+        quadrantBadge: document.getElementById('quadrantBadge'),
+        btnCopy: document.getElementById('btnCopy'),
+        valRadMain: document.getElementById('valRadMain'),
+        valDegMain: document.getElementById('valDegMain'),
+        valRadDec: document.getElementById('valRadDec'),
+        valRangePos: document.getElementById('valRangePos'),
+        valRangeSym: document.getElementById('valRangeSym'),
+        valCoords: document.getElementById('valCoords'),
+        valCosExact: document.getElementById('valCosExact'),
+        valCosApprox: document.getElementById('valCosApprox'),
+        valSinExact: document.getElementById('valSinExact'),
+        valSinApprox: document.getElementById('valSinApprox'),
+        valTgExact: document.getElementById('valTgExact'),
+        valTgApprox: document.getElementById('valTgApprox'),
+        valCtgExact: document.getElementById('valCtgExact'),
+        valCtgApprox: document.getElementById('valCtgApprox'),
+        toast: document.getElementById('toast')
+      };
+
+      const ctx = els.canvas.getContext('2d');
+      let canvasW = 500, canvasH = 500, dpr = 1;
+      let cx = 250, cy = 250, R = 160;
+
+      /* ---------------- Theme ---------------- */
+
+      const ICON_MOON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+      const ICON_SUN  = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+
+      function getPalette() {
+        const dark = els.html.getAttribute('data-theme') === 'dark';
+        if (dark) {
+          return {
+            bg: '#0b0b0c',
+            ink: '#f3f3f2',
+            inkRgb: '243, 243, 242',
+            accent: '#e56357',
+            accentRgb: '229, 99, 87',
+            pillBg: 'rgba(11, 11, 12, 0.92)'
+          };
+        }
+        return {
+          bg: '#fafafa',
+          ink: '#111111',
+          inkRgb: '17, 17, 17',
+          accent: '#d4483b',
+          accentRgb: '212, 72, 59',
+          pillBg: 'rgba(250, 250, 250, 0.94)'
+        };
+      }
+
+      function setTheme(theme) {
+        els.html.setAttribute('data-theme', theme);
+        els.themeIcon.innerHTML = theme === 'dark' ? ICON_SUN : ICON_MOON;
+        els.themeLabel.textContent = theme === 'dark' ? 'Светлая' : 'Тёмная';
+        try { localStorage.setItem('trig-mono-theme', theme); } catch {}
+      }
+
+      const savedTheme = (() => { try { return localStorage.getItem('trig-mono-theme'); } catch { return null; } })();
+      setTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+      els.btnTheme.addEventListener('click', () => {
+        setTheme(els.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      /* ---------------- UI Sync ---------------- */
+
+      function updateSegThumb() {
+        const btn = els.labelSegmented.querySelector('.seg-btn.active');
+        if (!btn) return;
+        els.segThumb.style.width = `${btn.offsetWidth}px`;
+        els.segThumb.style.transform = `translateX(${btn.offsetLeft}px)`;
+      }
+
+      function setStatus(text, isErr = false) {
+        els.inputStatus.textContent = text;
+        els.inputStatus.classList.toggle('err', isErr);
+      }
+
+      function updateReadouts() {
+        const rad = state.angle;
+        const pos = normPos(rad);
+        const sym = normSym(rad);
+        const t = getTrigValues(rad);
+
+        els.quadrantBadge.textContent = getQuadrantLabel(rad);
+        els.valRadMain.textContent = formatAnglePi(rad);
+        els.valDegMain.textContent = formatDeg(rad);
+        els.valRadDec.textContent = `= ${formatDec(rad, 4)} рад`;
+
+        els.valRangePos.innerHTML = `${formatAnglePi(pos)} <span>(${formatDeg(pos)})</span>`;
+        els.valRangeSym.innerHTML = `${formatAnglePi(sym)} <span>(${formatDeg(sym)})</span>`;
+        els.valCoords.textContent = `(${t.cos.exact} ; ${t.sin.exact})`;
+
+        els.valCosExact.textContent = t.cos.exact;
+        els.valCosApprox.textContent = `≈ ${formatDec(t.cos.num, 4)}`;
+
+        els.valSinExact.textContent = t.sin.exact;
+        els.valSinApprox.textContent = `≈ ${formatDec(t.sin.num, 4)}`;
+
+        els.valTgExact.textContent = t.tg.exact;
+        els.valTgExact.classList.toggle('undef', t.tg.undef);
+        els.valTgApprox.textContent = t.tg.undef ? 'cos = 0' : `≈ ${formatDec(t.tg.num, 4)}`;
+
+        els.valCtgExact.textContent = t.ctg.exact;
+        els.valCtgExact.classList.toggle('undef', t.ctg.undef);
+        els.valCtgApprox.textContent = t.ctg.undef ? 'sin = 0' : `≈ ${formatDec(t.ctg.num, 4)}`;
+      }
+
+      function renderEquationUI() {
+        const eq = state.equation;
+        if (!eq) {
+          els.eqWrap.classList.remove('open');
+          return;
+        }
+        els.eqWrap.classList.add('open');
+        if (eq.noSolution) {
+          els.eqStatus.textContent = `${eq.fn} x = ${eq.niceRhs} · нет решений`;
+          els.eqStatus.classList.add('err');
+        } else {
+          const n = eq.roots.length;
+          els.eqStatus.textContent = `${eq.fn} x = ${eq.niceRhs} · ${n === 1 ? '1 корень' : `${n} корня`} на [0; 2π)`;
+          els.eqStatus.classList.remove('err');
+        }
+
+        els.eqFormula.textContent = eq.formula;
+        els.eqRoots.innerHTML = '';
+
+        eq.roots.forEach((rootRad, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `root-pill${idx === state.activeRootIdx ? ' active' : ''}`;
+          btn.textContent = `${formatAnglePi(rootRad)} (${formatDeg(rootRad)})`;
+          btn.addEventListener('click', () => {
+            state.activeRootIdx = idx;
+            setAngleShortest(rootRad, false);
+            renderEquationUI();
+          });
+          els.eqRoots.appendChild(btn);
+        });
+      }
+
+      function syncClearBtn() {
+        els.btnClear.classList.toggle('visible', els.mathInput.value.length > 0);
+      }
+
+      function setAngleDirect(rad, syncInput = false) {
+        state.angle = rad;
+        if (syncInput) {
+          els.mathInput.value = formatAnglePi(rad, true);
+          syncClearBtn();
+          setStatus(`${formatAnglePi(rad)} = ${formatDeg(rad)}`);
+        }
+        updateReadouts();
+      }
+
+      function setAngleShortest(targetRad, syncInput = true) {
+        const diff = ((targetRad - state.animAngle + PI) % TAU + TAU) % TAU - PI;
+        state.animAngle = targetRad - diff;
+        state.angle = targetRad;
+        if (syncInput) {
+          els.mathInput.value = formatAnglePi(targetRad, true);
+          syncClearBtn();
+          setStatus(`${formatAnglePi(targetRad)} = ${formatDeg(targetRad)}`);
+        }
+        updateReadouts();
+      }
+
+      function applyExpression(raw, previewOnly = false) {
+        try {
+          const parsed = parseInput(raw);
+          if (parsed.kind === 'empty') {
+            setStatus('Введите угол или уравнение');
+            return;
+          }
+          if (parsed.kind === 'angle') {
+            if (!previewOnly) {
+              state.equation = null;
+              renderEquationUI();
+              setAngleDirect(parsed.rad, false);
+            }
+            setStatus(`${formatAnglePi(parsed.rad)} = ${formatDeg(parsed.rad)}`);
+            return;
+          }
+          if (parsed.kind === 'equation') {
+            if (!previewOnly) {
+              state.equation = parsed;
+              state.activeRootIdx = 0;
+              if (!parsed.noSolution && parsed.roots.length > 0) {
+                setAngleShortest(parsed.roots[0], false);
+              }
+              renderEquationUI();
+            }
+            setStatus(parsed.status, parsed.noSolution);
+          }
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      }
+
+      /* ---------------- Events ---------------- */
+
+      els.mathInput.addEventListener('input', () => {
+        syncClearBtn();
+        applyExpression(els.mathInput.value, true);
+      });
+
+      els.mathInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyExpression(els.mathInput.value, false);
+        }
+      });
+
+      els.btnShow.addEventListener('click', () => applyExpression(els.mathInput.value, false));
+
+      els.btnClear.addEventListener('click', () => {
+        els.mathInput.value = '';
+        syncClearBtn();
+        setStatus('Введите угол или уравнение');
+        els.mathInput.focus();
+      });
+
+      document.querySelectorAll('.key[data-insert]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sym = btn.getAttribute('data-insert');
+          const inp = els.mathInput;
+          const s = inp.selectionStart ?? inp.value.length;
+          const e = inp.selectionEnd ?? inp.value.length;
+          inp.value = inp.value.slice(0, s) + sym + inp.value.slice(e);
+          inp.focus();
+          inp.setSelectionRange(s + sym.length, s + sym.length);
+          syncClearBtn();
+          applyExpression(inp.value, true);
+        });
+      });
+
+      document.querySelectorAll('.key[data-prefix]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pref = btn.getAttribute('data-prefix');
+          els.mathInput.value = pref;
+          els.mathInput.focus();
+          els.mathInput.setSelectionRange(pref.length, pref.length);
+          syncClearBtn();
+          setStatus('Введите значение справа (например, 1/2)');
+        });
+      });
+
+      document.querySelectorAll('.ex-link[data-example]').forEach(link => {
+        link.addEventListener('click', () => {
+          const ex = link.getAttribute('data-example');
+          els.mathInput.value = ex;
+          syncClearBtn();
+          applyExpression(ex, false);
+        });
+      });
+
+      els.labelSegmented.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          els.labelSegmented.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.labelMode = btn.getAttribute('data-mode');
+          updateSegThumb();
+        });
+      });
+
+      function bindToggle(btn, prop) {
+        btn.addEventListener('click', () => {
+          state[prop] = !state[prop];
+          btn.classList.toggle('active', state[prop]);
+        });
+      }
+      bindToggle(els.toggleGrid, 'showGrid');
+      bindToggle(els.toggleTg, 'showTg');
+      bindToggle(els.toggleCtg, 'showCtg');
+      bindToggle(els.toggleSnap, 'snap');
+
+      els.btnReset.addEventListener('click', () => {
+        state.equation = null;
+        renderEquationUI();
+        setAngleShortest(0, true);
+      });
+
+      els.btnCloseEq.addEventListener('click', () => {
+        state.equation = null;
+        renderEquationUI();
+        els.mathInput.value = formatAnglePi(state.angle, true);
+        syncClearBtn();
+        setStatus(`${formatAnglePi(state.angle)} = ${formatDeg(state.angle)}`);
+      });
+
+      document.querySelectorAll('.trig-cell[data-fn]').forEach(cell => {
+        cell.addEventListener('mouseenter', () => { state.hoveredMetric = cell.getAttribute('data-fn'); });
+        cell.addEventListener('mouseleave', () => { state.hoveredMetric = null; });
+      });
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1800);
+      }
+
+      els.btnCopy.addEventListener('click', async () => {
+        const rad = state.angle;
+        const t = getTrigValues(rad);
+        const text = [
+          `Угол: ${formatAnglePi(rad)} (${formatDeg(rad)}) = ${formatDec(rad, 4)} рад`,
+          `cos = ${t.cos.exact} (≈ ${formatDec(t.cos.num, 4)})`,
+          `sin = ${t.sin.exact} (≈ ${formatDec(t.sin.num, 4)})`,
+          `tg = ${t.tg.exact}${t.tg.undef ? '' : ` (≈ ${formatDec(t.tg.num, 4)})`}`,
+          `ctg = ${t.ctg.exact}${t.ctg.undef ? '' : ` (≈ ${formatDec(t.ctg.num, 4)})`}`
+        ].join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Значения скопированы');
+        } catch {
+          showToast('Не удалось скопировать');
+        }
+      });
+
+      function openHelp(show) { els.helpModal.classList.toggle('open', show); }
+      els.btnHelp.addEventListener('click', () => openHelp(true));
+      els.btnCloseHelp.addEventListener('click', () => openHelp(false));
+      els.helpModal.addEventListener('click', (e) => { if (e.target === els.helpModal) openHelp(false); });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && els.helpModal.classList.contains('open')) { openHelp(false); return; }
+        if (document.activeElement === els.mathInput) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          state.equation = null;
+          renderEquationUI();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          if (e.shiftKey) {
+            setAngleShortest(normPos(state.angle + dir * PI / 180), true);
+          } else {
+            const cur = normPos(state.angle);
+            let nextIdx = 0;
+            if (dir > 0) {
+              nextIdx = STANDARD_ANGLES.findIndex(s => s.rad > cur + 1e-4);
+              if (nextIdx === -1) nextIdx = 0;
+            } else {
+              for (let i = STANDARD_ANGLES.length - 1; i >= 0; i--) {
+                if (STANDARD_ANGLES[i].rad < cur - 1e-4) { nextIdx = i; break; }
+                if (i === 0) nextIdx = STANDARD_ANGLES.length - 1;
+              }
+            }
+            setAngleShortest(STANDARD_ANGLES[nextIdx].rad, true);
+          }
+        }
+      });
+
+      /* ---------------- Canvas Interaction ---------------- */
+
+      function pointerCoords(e) {
+        const rect = els.canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function angleFromPoint(px, py) {
+        let a = Math.atan2(-(py - cy), px - cx);
+        if (a < 0) a += TAU;
+        if (state.snap) {
+          let best = a, bestDist = 0.092;
+          for (const std of STANDARD_ANGLES) {
+            const d = Math.abs(Math.atan2(Math.sin(a - std.rad), Math.cos(a - std.rad)));
+            if (d < bestDist) { bestDist = d; best = std.rad; }
+          }
+          return best;
+        }
+        return a;
+      }
+
+      function hitStandard(px, py) {
+        for (let i = 0; i < STANDARD_ANGLES.length; i++) {
+          const s = STANDARD_ANGLES[i];
+          const sx = cx + Math.cos(s.rad) * R;
+          const sy = cy - Math.sin(s.rad) * R;
+          const lx = cx + Math.cos(s.rad) * (R + 26);
+          const ly = cy - Math.sin(s.rad) * (R + 26);
+          if (Math.hypot(px - sx, py - sy) < 15 || (state.labelMode !== 'hide' && Math.hypot(px - lx, py - ly) < 18)) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      function hitActivePoint(px, py) {
+        return Math.hypot(px - (cx + Math.cos(state.animAngle) * R), py - (cy - Math.sin(state.animAngle) * R)) < 20;
+      }
+
+      function hitEqRoot(px, py) {
+        if (!state.equation || state.equation.noSolution) return -1;
+        for (let i = 0; i < state.equation.roots.length; i++) {
+          const r = state.equation.roots[i];
+          if (Math.hypot(px - (cx + Math.cos(r) * R), py - (cy - Math.sin(r) * R)) < 18) return i;
+        }
+        return -1;
+      }
+
+      els.canvas.addEventListener('pointerdown', (e) => {
+        const { x, y } = pointerCoords(e);
+        if (!state.hasInteracted) {
+          state.hasInteracted = true;
+          els.stageHint.classList.add('faded');
+        }
+
+        const rootHit = hitEqRoot(x, y);
+        if (rootHit !== -1) {
+          state.activeRootIdx = rootHit;
+          setAngleShortest(state.equation.roots[rootHit], false);
+          renderEquationUI();
+          return;
+        }
+
+        if (state.equation) {
+          state.equation = null;
+          renderEquationUI();
+        }
+
+        state.isDragging = true;
+        els.canvas.classList.add('grabbing');
+        els.canvas.setPointerCapture(e.pointerId);
+
+        const stdHit = hitStandard(x, y);
+        if (stdHit !== -1 && !hitActivePoint(x, y)) {
+          setAngleShortest(STANDARD_ANGLES[stdHit].rad, true);
+        } else {
+          setAngleShortest(angleFromPoint(x, y), true);
+        }
+      });
+
+      els.canvas.addEventListener('pointermove', (e) => {
+        const { x, y } = pointerCoords(e);
+        if (state.isDragging) {
+          setAngleShortest(angleFromPoint(x, y), true);
+          return;
+        }
+        state.isHoveringPoint = hitActivePoint(x, y);
+        state.hoveredStdIdx = state.isHoveringPoint ? -1 : hitStandard(x, y);
+        const eqHit = hitEqRoot(x, y);
+        els.canvas.classList.toggle('grab', state.isHoveringPoint);
+        els.canvas.classList.toggle('pointer', !state.isHoveringPoint && (state.hoveredStdIdx !== -1 || eqHit !== -1));
+      });
+
+      function endDrag(e) {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        els.canvas.classList.remove('grabbing');
+        try { els.canvas.releasePointerCapture(e.pointerId); } catch {}
+      }
+
+      els.canvas.addEventListener('pointerup', endDrag);
+      els.canvas.addEventListener('pointercancel', endDrag);
+      els.canvas.addEventListener('pointerleave', () => {
+        if (!state.isDragging) {
+          state.hoveredStdIdx = -1;
+          state.isHoveringPoint = false;
+        }
+      });
+
+      /* ---------------- Resize ---------------- */
+
+      function resizeCanvas() {
+        const rect = els.canvasWrap.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvasW = Math.max(240, Math.floor(rect.width));
+        canvasH = Math.max(240, Math.floor(rect.height));
+        els.canvas.width = Math.round(canvasW * dpr);
+        els.canvas.height = Math.round(canvasH * dpr);
+        cx = canvasW / 2;
+        cy = canvasH / 2;
+        R = Math.min(canvasW, canvasH) * 0.325;
+        updateSegThumb();
+      }
+
+      new ResizeObserver(resizeCanvas).observe(els.canvasWrap);
+      window.addEventListener('resize', updateSegThumb);
+
+      /* ---------------- Minimalist Monochrome Renderer ---------------- */
+
+      function drawTag(text, x, y, inkRgb, bg, alpha = 1, borderAlpha = 0.22, accent = null) {
+        if (alpha < 0.02) return;
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        ctx.font = '500 11.5px "JetBrains Mono", monospace';
+        const w = ctx.measureText(text).width + 12;
+        const h = 20;
+        ctx.beginPath();
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, 5);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = accent ? `rgba(${accent}, 0.5)` : `rgba(${inkRgb}, ${borderAlpha})`;
+        ctx.stroke();
+
+        ctx.fillStyle = accent ? `rgb(${accent})` : `rgba(${inkRgb}, 0.9)`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      function drawArrow(x, y, ang, size, style) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-size, -size * 0.42);
+        ctx.lineTo(-size, size * 0.42);
+        ctx.closePath();
+        ctx.fillStyle = style;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function lerpExp(cur, target, dt, speed) {
+        return cur + (target - cur) * (1 - Math.exp(-dt * speed));
+      }
+
+      let lastTime = performance.now();
+
+      function render(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        state.animAngle = lerpExp(state.animAngle, state.angle, dt, state.isDragging ? 26 : 11.5);
+        if (Math.abs(state.angle - state.animAngle) < 1e-5) state.animAngle = state.angle;
+
+        const a = state.anim;
+        a.grid     = lerpExp(a.grid, state.showGrid ? 1 : 0, dt, 12);
+        a.tg       = lerpExp(a.tg, (state.showTg || state.equation?.fn === 'tg' || state.hoveredMetric === 'tg') ? 1 : 0, dt, 11);
+        a.ctg      = lerpExp(a.ctg, (state.showCtg || state.equation?.fn === 'ctg' || state.hoveredMetric === 'ctg') ? 1 : 0, dt, 11);
+        a.eq       = lerpExp(a.eq, state.equation ? 1 : 0, dt, 11);
+        a.labels   = lerpExp(a.labels, state.labelMode === 'hide' ? 0 : 1, dt, 12);
+        a.focusCos = lerpExp(a.focusCos, state.hoveredMetric === 'cos' ? 1 : 0, dt, 14);
+        a.focusSin = lerpExp(a.focusSin, state.hoveredMetric === 'sin' ? 1 : 0, dt, 14);
+        a.focusTg  = lerpExp(a.focusTg,  state.hoveredMetric === 'tg'  ? 1 : 0, dt, 14);
+        a.focusCtg = lerpExp(a.focusCtg, state.hoveredMetric === 'ctg' ? 1 : 0, dt, 14);
+        a.focusAny = lerpExp(a.focusAny, state.hoveredMetric ? 1 : 0, dt, 14);
+        a.pointScale = lerpExp(a.pointScale, state.isDragging ? 1.25 : (state.isHoveringPoint ? 1.15 : 1), dt, 16);
+
+        const pal = getPalette();
+        const ink = (op) => `rgba(${pal.inkRgb}, ${op})`;
+        const acc = (op) => `rgba(${pal.accentRgb}, ${op})`;
+
+        const theta = state.animAngle;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        const px = cx + cosT * R;
+        const py = cy - sinT * R;
+        const noSolDim = state.equation?.noSolution ? (1 - 0.72 * a.eq) : 1;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, canvasW, canvasH);
+
+        // 1. Hairline Grid
+        if (a.grid > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = a.grid;
+          const step = R / 4;
+          ctx.lineWidth = 1;
+          for (let i = -14; i <= 14; i++) {
+            const gx = Math.round(cx + i * step) + 0.5;
+            const gy = Math.round(cy + i * step) + 0.5;
+            const major = i % 4 === 0;
+            ctx.strokeStyle = ink(major ? 0.075 : 0.036);
+            if (gx > 0 && gx < canvasW) {
+              ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvasH); ctx.stroke();
+            }
+            if (gy > 0 && gy < canvasH) {
+              ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvasW, gy); ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // 2. Subtle Quadrant Numerals
+        ctx.save();
+        ctx.font = '500 15px "Inter", sans-serif';
+        ctx.fillStyle = ink(0.11);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const qr = R * 0.56;
+        ctx.fillText('I',   cx + qr, cy - qr);
+        ctx.fillText('II',  cx - qr, cy - qr);
+        ctx.fillText('III', cx - qr, cy + qr);
+        ctx.fillText('IV',  cx + qr, cy + qr);
+        ctx.restore();
+
+        // 3. Axes (X = cos, Y = sin)
+        const extX = Math.min(canvasW * 0.455, R * 1.44);
+        const extY = Math.min(canvasH * 0.45,  R * 1.42);
+
+        // X Axis
+        const xAxisOp = 0.24 + 0.35 * a.focusCos - 0.1 * (a.focusAny - a.focusCos);
+        ctx.beginPath();
+        ctx.moveTo(cx - extX, cy);
+        ctx.lineTo(cx + extX, cy);
+        ctx.strokeStyle = ink(xAxisOp);
+        ctx.lineWidth = 1.1 + 0.4 * a.focusCos;
+        ctx.stroke();
+        drawArrow(cx + extX + 3, cy, 0, 6.5, ink(Math.min(0.85, xAxisOp + 0.2)));
+
+        ctx.font = '500 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = ink(0.55 + 0.4 * a.focusCos);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText('cos', cx + extX + 2, cy + 8);
+
+        // Y Axis
+        const yAxisOp = 0.24 + 0.35 * a.focusSin - 0.1 * (a.focusAny - a.focusSin);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + extY);
+        ctx.lineTo(cx, cy - extY);
+        ctx.strokeStyle = ink(yAxisOp);
+        ctx.lineWidth = 1.1 + 0.4 * a.focusSin;
+        ctx.stroke();
+        drawArrow(cx, cy - extY - 3, -PI / 2, 6.5, ink(Math.min(0.85, yAxisOp + 0.2)));
+
+        ctx.fillStyle = ink(0.55 + 0.4 * a.focusSin);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('sin', cx + 9, cy - extY - 3);
+
+        // 4. Unit Circle
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, TAU);
+        ctx.strokeStyle = ink(0.28);
+        ctx.lineWidth = 1.35;
+        ctx.stroke();
+
+        // 5. Tangent Axis (x = 1)
+        if (a.tg > 0.01) {
+          ctx.save();
+          const tx = cx + R;
+          const topY = Math.max(16, cy - extY);
+          const botY = Math.min(canvasH - 16, cy + extY);
+          const op = a.tg * (0.28 + 0.42 * a.focusTg);
+
+          ctx.beginPath();
+          ctx.moveTo(tx, botY);
+          ctx.lineTo(tx, topY);
+          ctx.strokeStyle = ink(op);
+          ctx.lineWidth = 1.1 + 0.5 * a.focusTg;
+          ctx.stroke();
+          drawArrow(tx, topY - 2, -PI / 2, 6, ink(Math.min(0.85, op + 0.15)));
+
+          ctx.font = '500 11.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = ink(a.tg * (0.55 + 0.4 * a.focusTg));
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText('tg', tx + 7, topY);
+
+          if (Math.abs(cosT) > 0.03 && noSolDim > 0.4) {
+            const tgVal = sinT / cosT;
+            const targetY = cy - tgVal * R;
+            const inBounds = targetY >= topY && targetY <= botY;
+            const clampedY = Math.max(topY + 4, Math.min(botY - 4, targetY));
+
+            ctx.save();
+            ctx.setLineDash([3, 4]);
+            ctx.strokeStyle = ink(a.tg * (0.34 + 0.36 * a.focusTg) * noSolDim);
+            ctx.lineWidth = 1.1 + 0.4 * a.focusTg;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            if (inBounds) {
+              ctx.lineTo(tx, targetY);
+            } else {
+              const edgeY = tgVal > 0 ? topY : botY;
+              const tParam = (edgeY - cy) / (-tgVal * R);
+              ctx.lineTo(cx + tParam * R, edgeY);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.moveTo(tx, cy);
+            ctx.lineTo(tx, clampedY);
+            ctx.strokeStyle = ink(a.tg * (0.72 + 0.28 * a.focusTg) * noSolDim);
+            ctx.lineWidth = 2.2 + 0.9 * a.focusTg;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            if (inBounds) {
+              ctx.beginPath();
+              ctx.arc(tx, targetY, 3.8, 0, TAU);
+              ctx.fillStyle = pal.bg;
+              ctx.fill();
+              ctx.lineWidth = 1.8;
+              ctx.strokeStyle = ink(a.tg * 0.9);
+              ctx.stroke();
+
+              const tgStr = getTrigValues(state.angle).tg.exact;
+              if (Math.abs(tgVal) > 0.14 && !state.isDragging) {
+                drawTag(tgStr, Math.min(canvasW - 32, tx + 26), targetY, pal.inkRgb, pal.pillBg, a.tg * (0.88 + 0.12 * a.focusTg));
+              }
+            }
+          }
+          ctx.restore();
+        }
+
+        // 6. Cotangent Axis (y = 1)
+        if (a.ctg > 0.01) {
+          ctx.save();
+          const cy1 = cy - R;
+          const leftX = Math.max(16, cx - extX);
+          const rightX = Math.min(canvasW - 16, cx + extX);
+          const op = a.ctg * (0.28 + 0.42 * a.focusCtg);
+
+          ctx.beginPath();
+          ctx.moveTo(leftX, cy1);
+          ctx.lineTo(rightX, cy1);
+          ctx.strokeStyle = ink(op);
+          ctx.lineWidth = 1.1 + 0.5 * a.focusCtg;
+          ctx.stroke();
+          drawArrow(rightX + 2, cy1, 0, 6, ink(Math.min(0.85, op + 0.15)));
+
+          ctx.font = '500 11.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = ink(a.ctg * (0.55 + 0.4 * a.focusCtg));
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('ctg', rightX, cy1 - 6);
+
+          if (Math.abs(sinT) > 0.03 && noSolDim > 0.4) {
+            const ctgVal = cosT / sinT;
+            const targetX = cx + ctgVal * R;
+            const inBounds = targetX >= leftX && targetX <= rightX;
+            const clampedX = Math.max(leftX + 4, Math.min(rightX - 4, targetX));
+
+            ctx.save();
+            ctx.setLineDash([3, 4]);
+            ctx.strokeStyle = ink(a.ctg * (0.34 + 0.36 * a.focusCtg) * noSolDim);
+            ctx.lineWidth = 1.1 + 0.4 * a.focusCtg;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            if (inBounds) {
+              ctx.lineTo(targetX, cy1);
+            } else {
+              const edgeX = ctgVal > 0 ? rightX : leftX;
+              const tParam = (edgeX - cx) / (ctgVal * R);
+              ctx.lineTo(edgeX, cy - tParam * R);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy1);
+            ctx.lineTo(clampedX, cy1);
+            ctx.strokeStyle = ink(a.ctg * (0.72 + 0.28 * a.focusCtg) * noSolDim);
+            ctx.lineWidth = 2.2 + 0.9 * a.focusCtg;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            if (inBounds) {
+              ctx.beginPath();
+              ctx.arc(targetX, cy1, 3.8, 0, TAU);
+              ctx.fillStyle = pal.bg;
+              ctx.fill();
+              ctx.lineWidth = 1.8;
+              ctx.strokeStyle = ink(a.ctg * 0.9);
+              ctx.stroke();
+
+              const ctgStr = getTrigValues(state.angle).ctg.exact;
+              if (Math.abs(ctgVal) > 0.14 && !state.isDragging) {
+                drawTag(ctgStr, targetX, Math.max(16, cy1 - 18), pal.inkRgb, pal.pillBg, a.ctg * (0.88 + 0.12 * a.focusCtg));
+              }
+            }
+          }
+          ctx.restore();
+        }
+
+        // 7. Dial Tick Marks & Standard Labels
+        const activePos = normPos(state.angle);
+        for (let i = 0; i < STANDARD_ANGLES.length; i++) {
+          const std = STANDARD_ANGLES[i];
+          const cosS = Math.cos(std.rad);
+          const sinS = Math.sin(std.rad);
+          const isMatch = Math.abs(Math.atan2(Math.sin(activePos - std.rad), Math.cos(activePos - std.rad))) < 0.015 && noSolDim > 0.5;
+          const isHover = i === state.hoveredStdIdx;
+          const isCardinal = i % 4 === 0;
+
+          // Precision radial tick mark across circle circumference
+          const tickIn = isCardinal ? 4.5 : 3;
+          const tickOut = isHover ? 6.5 : (isCardinal ? 4.5 : 3.5);
+          ctx.beginPath();
+          ctx.moveTo(cx + cosS * (R - tickIn), cy - sinS * (R - tickIn));
+          ctx.lineTo(cx + cosS * (R + tickOut), cy - sinS * (R + tickOut));
+          ctx.strokeStyle = isHover || isMatch ? ink(0.95) : ink(isCardinal ? 0.36 : 0.24);
+          ctx.lineWidth = isHover || isMatch ? 1.8 : 1.1;
+          ctx.stroke();
+
+          if (a.labels > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = a.labels;
+            const dist = R + (canvasW < 400 ? 20 : 26);
+            const lx = cx + cosS * dist;
+            const ly = cy - sinS * dist;
+            ctx.font = `${isMatch || isHover ? '600' : '400'} ${canvasW < 400 ? 10 : 11.2}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = isMatch || isHover ? ink(0.96) : ink(0.45);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(state.labelMode === 'deg' ? std.degLabel : std.radLabel, lx, ly);
+            ctx.restore();
+          }
+        }
+
+        // 8. Equation Geometric Line & Secondary Roots
+        if (state.equation && a.eq > 0.01) {
+          const eq = state.equation;
+          ctx.save();
+          ctx.globalAlpha = a.eq;
+
+          if (eq.fn === 'cos') {
+            const maxVis = (canvasW / 2 - 24) / R;
+            const visV = Math.max(-maxVis, Math.min(maxVis, eq.val));
+            const lx = cx + visV * R;
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.moveTo(lx, Math.max(18, cy - R * 1.28));
+            ctx.lineTo(lx, Math.min(canvasH - 18, cy + R * 1.28));
+            ctx.strokeStyle = eq.noSolution ? acc(0.85) : ink(0.55);
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (eq.noSolution) {
+              drawTag(`x = ${eq.niceRhs}`, Math.min(canvasW - 44, Math.max(44, lx)), cy - R * 0.94, pal.inkRgb, pal.pillBg, a.eq, 0.2, pal.accentRgb);
+            }
+          } else if (eq.fn === 'sin') {
+            const maxVis = (canvasH / 2 - 24) / R;
+            const visV = Math.max(-maxVis, Math.min(maxVis, eq.val));
+            const ly = cy - visV * R;
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.moveTo(Math.max(18, cx - R * 1.28), ly);
+            ctx.lineTo(Math.min(canvasW - 18, cx + R * 1.28), ly);
+            ctx.strokeStyle = eq.noSolution ? acc(0.85) : ink(0.55);
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (eq.noSolution) {
+              drawTag(`y = ${eq.niceRhs}`, cx + R * 0.68, Math.min(canvasH - 22, Math.max(22, ly)), pal.inkRgb, pal.pillBg, a.eq, 0.2, pal.accentRgb);
+            }
+          } else if (eq.fn === 'tg' || eq.fn === 'ctg') {
+            const r0 = eq.roots[0];
+            const dx = Math.cos(r0), dy = -Math.sin(r0);
+            const ext = R * 1.38;
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.moveTo(cx - dx * ext, cy - dy * ext);
+            ctx.lineTo(cx + dx * ext, cy + dy * ext);
+            ctx.strokeStyle = ink(0.5);
+            ctx.lineWidth = 1.35;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Secondary roots as clean hollow rings
+          eq.roots.forEach((r, idx) => {
+            if (idx === state.activeRootIdx) return;
+            const rx = cx + Math.cos(r) * R;
+            const ry = cy - Math.sin(r) * R;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(rx, ry);
+            ctx.strokeStyle = ink(0.24);
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(rx, ry, 5.5, 0, TAU);
+            ctx.fillStyle = pal.bg;
+            ctx.fill();
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = ink(0.85);
+            ctx.stroke();
+          });
+
+          ctx.restore();
+        }
+
+        // 9. Angle Arc / Multi-Turn Spiral
+        ctx.save();
+        ctx.globalAlpha = noSolDim;
+        const absTheta = Math.abs(theta);
+        if (absTheta > 0.015) {
+          const arcR = R * 0.22;
+          if (absTheta <= TAU + 0.02) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, arcR, 0, -theta, theta > 0);
+            ctx.closePath();
+            ctx.fillStyle = ink(0.045);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, arcR, 0, -theta, theta > 0);
+            ctx.strokeStyle = ink(0.45);
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+          } else {
+            const steps = Math.min(240, Math.max(60, Math.ceil(absTheta * 24)));
+            const r0 = R * 0.13;
+            const rMax = Math.min(R * 0.4, r0 + absTheta * 3.6);
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps;
+              const ang = theta * t;
+              const sr = r0 + (rMax - r0) * t;
+              const sx = cx + Math.cos(ang) * sr;
+              const sy = cy - Math.sin(ang) * sr;
+              if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+            }
+            ctx.strokeStyle = ink(0.5);
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // 10. Monochrome Cos & Sin Projections (Dynamic Focus Contrast)
+        const cosDim = 1 - 0.65 * Math.max(0, a.focusAny - a.focusCos);
+        const sinDim = 1 - 0.65 * Math.max(0, a.focusAny - a.focusSin);
+        const trigNow = getTrigValues(state.angle);
+
+        ctx.save();
+        // Vertical dashed line to cos (X-axis)
+        if (Math.abs(sinT) > 0.02) {
+          ctx.beginPath();
+          ctx.setLineDash([2.5, 3.5]);
+          ctx.moveTo(px, py);
+          ctx.lineTo(px, cy);
+          ctx.strokeStyle = ink((0.32 + 0.45 * a.focusCos) * cosDim * noSolDim);
+          ctx.lineWidth = 1 + 0.5 * a.focusCos;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Horizontal dashed line to sin (Y-axis)
+        if (Math.abs(cosT) > 0.02) {
+          ctx.beginPath();
+          ctx.setLineDash([2.5, 3.5]);
+          ctx.moveTo(px, py);
+          ctx.lineTo(cx, py);
+          ctx.strokeStyle = ink((0.32 + 0.45 * a.focusSin) * sinDim * noSolDim);
+          ctx.lineWidth = 1 + 0.5 * a.focusSin;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Solid cos segment on X-axis
+        if (Math.abs(cosT) > 0.01) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(px, cy);
+          ctx.strokeStyle = ink((0.68 + 0.32 * a.focusCos) * cosDim * noSolDim);
+          ctx.lineWidth = 2.2 + 1.2 * a.focusCos;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(px, cy, 2.6 + 0.8 * a.focusCos, 0, TAU);
+          ctx.fillStyle = ink((0.8 + 0.2 * a.focusCos) * cosDim * noSolDim);
+          ctx.fill();
+        }
+
+        // Solid sin segment on Y-axis
+        if (Math.abs(sinT) > 0.01) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx, py);
+          ctx.strokeStyle = ink((0.68 + 0.32 * a.focusSin) * sinDim * noSolDim);
+          ctx.lineWidth = 2.2 + 1.2 * a.focusSin;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, py, 2.6 + 0.8 * a.focusSin, 0, TAU);
+          ctx.fillStyle = ink((0.8 + 0.2 * a.focusSin) * sinDim * noSolDim);
+          ctx.fill();
+        }
+
+        // Clean Floating Value Labels
+        if (Math.abs(cosT) > 0.13 && noSolDim > 0.5) {
+          const pillY = sinT >= 0 ? cy + 18 : cy - 18;
+          drawTag(trigNow.cos.exact, px, pillY, pal.inkRgb, pal.pillBg, cosDim * noSolDim, 0.16 + 0.4 * a.focusCos);
+        }
+        if (Math.abs(sinT) > 0.13 && noSolDim > 0.5) {
+          const pillX = cosT >= 0 ? cx - 28 : cx + 28;
+          drawTag(trigNow.sin.exact, pillX, py, pal.inkRgb, pal.pillBg, sinDim * noSolDim, 0.16 + 0.4 * a.focusSin);
+        }
+        ctx.restore();
+
+        // 11. Active Radius Vector & Draggable Point (Single Quiet Accent)
+        ctx.save();
+        ctx.globalAlpha = noSolDim;
+
+        // Radius line
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 1.9;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Origin dot
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.6, 0, TAU);
+        ctx.fillStyle = pal.ink;
+        ctx.fill();
+
+        // Subtle halo on hover/drag
+        if (a.pointScale > 1.02) {
+          ctx.beginPath();
+          ctx.arc(px, py, 13 * (a.pointScale - 0.2), 0, TAU);
+          ctx.fillStyle = acc(0.14);
+          ctx.fill();
+        }
+
+        // Crisp outer background ring for clean separation from circle line
+        ctx.beginPath();
+        ctx.arc(px, py, 7.2 * a.pointScale, 0, TAU);
+        ctx.fillStyle = pal.bg;
+        ctx.fill();
+        ctx.lineWidth = 1.7;
+        ctx.strokeStyle = pal.ink;
+        ctx.stroke();
+
+        // Single restrained vermilion accent center dot
+        ctx.beginPath();
+        ctx.arc(px, py, 3.6 * a.pointScale, 0, TAU);
+        ctx.fillStyle = pal.accent;
+        ctx.fill();
+
+        ctx.restore();
+        ctx.restore();
+
+        requestAnimationFrame(render);
+      }
+
+      /* ---------------- Boot ---------------- */
+
+      resizeCanvas();
+      updateReadouts();
+      requestAnimationFrame(() => {
+        updateSegThumb();
+        requestAnimationFrame(render);
+      });
+    })();
+  </script>
+</body>
+</html>
+
